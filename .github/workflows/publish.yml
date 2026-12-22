@@ -1,0 +1,43 @@
+name: Publish wish tree
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, edited, closed, reopened, deleted, transferred]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+  pages: write
+  id-token: write
+concurrency:
+  group: wish-tree-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export public wishes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          cp index.html bells.wav site/
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&sort=created&direction=desc&per_page=100" --slurp > "$RUNNER_TEMP/issues.json"
+          node <<'JS'
+          const fs=require('fs')
+          const rows=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/issues.json','utf8')).flat()
+          const wishes=rows.filter(r=>!r.pull_request && r.title.startsWith('[冬夜愿望] ') && typeof r.body==='string' && r.body.length<=200).map(r=>({number:r.number,title:r.title,body:r.body,user:{login:r.user.login},created_at:r.created_at}))
+          fs.writeFileSync('site/wishes.json',JSON.stringify(wishes))
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v4
