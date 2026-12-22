@@ -49,7 +49,7 @@ textarea:focus{outline:1px solid #edc585}
 @media(max-width:620px){#song,small{display:none}#player{padding:3px}#full{padding:10px;font-size:11px}header{top:22px;font-size:6vw}footer button{padding:10px 9px;font-size:12px}footer{bottom:3%}}
 @media(max-height:650px){footer{font-size:0;bottom:1%}footer nav{margin:0}header{font-size:5vh}small{display:none}.panel{top:8px!important}}
 
-dialog nav{flex-wrap:wrap}#gallery{width:min(440px,94vw);padding:22px}
+#gallery{width:min(440px,94vw);padding:22px}
 #gallery main{overflow-y:auto;max-height:52vh}
 #gallery article{background:#ffffff08;border-radius:13px;margin:10px 0;padding:14px;text-align:left;overflow-wrap:anywhere;border-left:3px solid var(--tone);white-space:pre-wrap;line-height:1.65}
 #gallery article div{display:flex;justify-content:space-between;color:#99bfbd;align-items:center;font-size:12px;margin-bottom:6px}
@@ -58,26 +58,39 @@ dialog nav{flex-wrap:wrap}#gallery{width:min(440px,94vw);padding:22px}
 #gallery button{letter-spacing:0}
 #tags{z-index:1}header{z-index:2}
 @media(max-width:470px){footer button{font-size:12px;letter-spacing:0;padding:11px 8px}#home{display:none}}
+
+dialog nav{flex-wrap:wrap}.identity{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+#anon{accent-color:#e8bc74}#nick{width:44%;padding:7px;border:1px solid #547776;background:#03131d;border-radius:8px;color:white;font-size:16px}
+.tag{max-width:min(200px,50vw);white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.45;padding:7px 11px;user-select:none;touch-action:none;-webkit-touch-callout:none}
+.tag .words{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.signature{pointer-events:none;color:#ffdf95;font-size:12px;overflow-wrap:anywhere}
+.tag .signature{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:5px 12px;background:#071725f5;border-radius:14px;border:1px solid #edc98a70;width:max-content;max-width:145px}
+.reading{z-index:9999!important;outline:1px solid #ffe09a}
+#gallery article{user-select:none;-webkit-touch-callout:none}
+#gallery .signature{margin-left:10px}
+#gallery article div:empty{display:none}
 </style>
 <canvas></canvas><header><small>✧　WINTER NOCTURNE　✧</small>Merry Christmas</header>
 <div id="tags"></div><div id="notice"></div>
 <dialog id="box"><form id="form">
 <h2 id="title">把愿望挂上树</h2>
 <textarea id="message" required maxlength="120" rows="3" placeholder="写下你的愿望…（最多 120 字）" aria-label="愿望"></textarea>
-<p>挂饰颜色　<select id="color"><option value="#a62a41">圣诞红</option><option value="#116c68">松石绿</option><option value="#946019">琥珀金</option><option value="#714893">丁香紫</option></select></p>
-<nav><button id="save">去 GitHub 发布 ↗</button><button type="button" id="private">仅存本机</button><button type="button" id="remove">摘下</button><button type="button" id="close">关闭</button></nav>
-<p id="hint">公开发布需登录 GitHub</p>
+<div class="identity"><label><input type="checkbox" id="anon" checked> 匿名发布</label><input id="nick" maxlength="20" hidden placeholder="你的昵称" aria-label="昵称" autocomplete="off"></div><p>挂饰颜色　<select id="color"><option value="#a62a41">圣诞红</option><option value="#116c68">松石绿</option><option value="#946019">琥珀金</option><option value="#714893">丁香紫</option></select></p>
+<nav><button id="save">公开挂上树</button><button type="button" id="private">仅存本机</button><button type="button" id="remove">摘下</button><button type="button" id="close">关闭</button></nav>
+<p id="hint">默认匿名，公开愿望对所有人可见</p>
 <div id="list"></div></form></dialog>
 <dialog id="gallery"><h2>✦　大家的愿望　✦</h2>
 <nav><button id="all">公开愿望</button><button id="local">本机私藏</button><button id="reload">刷新</button></nav>
-<a id="source" style="color:#e4c996;font-size:12px;display:inline-block;margin-top:12px" target="_blank" rel="noopener">GitHub 公开原帖 ↗</a><p id="state" role="status"></p><main id="cards"></main>
+<p id="state" role="status"></p><main id="cards"></main>
 <nav><button id="new">写愿望</button><button id="more" hidden>加载更多</button><button id="back">回到树下</button></nav>
 </dialog><audio id="audio" loop preload="none" src="bells.wav"></audio>
 <div id="player" class="panel"><button id="music" aria-label="播放铃儿响叮当" title="播放铃儿响叮当">♪</button><div id="song">铃儿响叮当<span id="status">八音盒 · 点击播放</span></div><input id="volume" aria-label="音乐音量" type="range" min="0" max="100" value="45"></div>
 <button id="full" class="panel">⛶　全屏</button>
-<footer>拖动旋转　·　滚轮缩放　·　点击树身许愿<nav>
+<footer>拖动旋转　·　悬停或按住愿望查看署名<nav>
 <button id="wish">✦ 写愿望</button><button id="wall">愿望墙</button><button id="magic">✧ 星辰</button><button id="spin">暂停旋转</button><button id="home">↺ 复位</button></nav></footer>
 <script>
+window.treeConfig={url:'https://qpzojndugxiungyoedqm.supabase.co',key:'sb_publishable_RLIXAOzAC7Jz_jn8EasHyw_gPw5ScDD'}
+
 const C=document.querySelector('canvas'),g=C.getContext('webgl',{alpha:true,antialias:false});
 let angle=0,h=.14,z=1,auto=true,down=false,x,y,moved=0,last=0,start=-10;
 if(!g){document.querySelector('small').textContent='3D 暂不可用 · 仍可查看愿望墙'}else{
@@ -199,7 +212,7 @@ function resize(){
 onresize=resize;resize();
 function frame(ms){
  let t=ms/1000,dt=Math.min(.06,t-last);last=t;
- if(auto&&!down&&!box.open&&!gallery.open)angle+=dt*.21;
+ if(auto&&!down&&!held&&!box.open&&!gallery.open)angle+=dt*.21;
  let u=Math.min(1,(t-start)/5);
  f('burst',Math.sin(Math.PI*u)**2);f('time',t);f('zoom',z);g.uniform2f(U('rot'),angle,h);
  g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.enable(g.BLEND);
@@ -230,25 +243,28 @@ function paintTags(){
  const all=shared.concat(mine)
  labels=all.slice(0,8).map((_,i)=>{
   const w=decorate(all[(offset+i)%all.length],i),el=document.createElement('button')
-  el.className='tag';el.title=w.text
+  el.className='tag';el.setAttribute('aria-label',w.text)
   el.style.setProperty('--tone',palette.includes(w.color)?w.color:palette[0])
-  el.textContent=(w.public?'✦ ':'☾ ')+Array.from(w.text).slice(0,7).join('')+(Array.from(w.text).length>7?'…':'')
-  el.onclick=()=>w.public?openWall(false,w.id):edit(mine.indexOf(all[(offset+i)%all.length]))
+  const words=document.createElement('span');words.className='words';words.textContent=(w.public?'✦ ':'☾ ')+w.text;el.append(words)
+  reveal(el,w)
+  el.onclick=e=>{if(el.lastPointer==='touch'||el.lastPointer==='pen')return;hideName();w.public?openWall(false,w.id):edit(mine.indexOf(all[(offset+i)%all.length]))}
   el.hidden=true;$('tags').append(el)
   return {el,w}
  })
 }
 function updateTags(){
+ if(held)return
  const scale=Math.min(innerWidth/440,innerHeight/740)*z,used=[]
  for(const {el,w} of labels){
   const a=angle+w.a,r=165*(1-w.t)**.85+5,y=-185+364*w.t,v=r*Math.sin(a),D=v*Math.cos(h)+y*Math.sin(h),s=scale*1150/(1150-D)
-  const X=Math.min(innerWidth-70,Math.max(70,innerWidth/2+r*Math.cos(a)*s)),Y=innerHeight*.497-(y*Math.cos(h)-v*Math.sin(h))*s
-  el.hidden=last-start<5||v<0||used.some(([xx,yy])=>Math.abs(X-xx)<144&&Math.abs(Y-yy)<36)
+  const X=Math.min(innerWidth-108,Math.max(108,innerWidth/2+r*Math.cos(a)*s)),Y=innerHeight*.497-(y*Math.cos(h)-v*Math.sin(h))*s
+  el.hidden=last-start<5||v<0||used.some(([xx,yy])=>Math.abs(X-xx)<205&&Math.abs(Y-yy)<84)
   if(el.hidden)continue
   used.push([X,Y]);el.style.left=X+'px';el.style.top=Y+'px';el.style.zIndex=String(Math.round(500+D))
  }
 }
 function cards(){
+ if(held&&!held.classList.contains('tag'))hideName()
  const data=privateView?mine:shared
  $('gallery').querySelector('h2').textContent=privateView?'☾　本机私藏':'✦　大家的愿望'
  $('state').textContent=privateView?'仅保存在此浏览器 · 不会自动上传':status
@@ -258,22 +274,22 @@ function cards(){
  data.forEach((w,i)=>{
   const card=document.createElement('article'),head=document.createElement('div'),btn=document.createElement('button')
   card.style.setProperty('--tone',palette.includes(w.color)?w.color:palette[0])
-  head.textContent=privateView?'仅自己可见':w.by
+  head.textContent=privateView?'仅自己可见':''
   if(privateView){btn.textContent='编辑';btn.onclick=()=>{gallery.close();edit(i)};head.append(btn)}
   else publicAction(btn,head,w)
-  card.append(head,document.createTextNode(w.text));$('cards').append(card)
+  card.append(head,document.createTextNode(w.text));card.tabIndex=0;reveal(card,w);$('cards').append(card)
   if(w.public&&w.id===selected){card.style.outline='1px solid #e8bf74';requestAnimationFrame(()=>card.scrollIntoView({block:'center'}))}
  })
  if(!data.length&&!loading&&!status.includes('失败'))$('cards').textContent=privateView?'还没有私藏的愿望':'来挂上第一条公开愿望吧'
 }
 function openWall(local=false,id=null){
- privateView=local;selected=id
+ hideName();privateView=local;selected=id
  if(!gallery.open)gallery.showModal()
  cards()
  if(!local&&!id)sync()
 }
 function edit(i=-1){
- selected=i;let w=mine[i];msg.value=w?w.text:'';msg.setCustomValidity('')
+ $('anon').checked=true;anonymous();selected=i;let w=mine[i];msg.value=w?w.text:'';msg.setCustomValidity('')
  $('color').value=w?w.color:palette[0];$('remove').hidden=!w
  $('title').textContent=w?'编辑本机愿望':'把愿望挂上树'
  $('private').textContent=w?'保存私藏':'仅存本机'
@@ -291,7 +307,7 @@ function content(){
 }
 msg.oninput=()=>msg.setCustomValidity('')
 $('private').onclick=()=>{
- const w=content();if(!w)return
+ const w=content();if(!w)return;w.by=$('anon').checked?'匿名':$('nick').value.trim()||'匿名'
  const rows=mine.slice()
  if(selected>=0)rows.splice(selected,1)
  localSave([w,...rows])
@@ -306,54 +322,99 @@ $('new').onclick=()=>{gallery.close();edit()}
 $('back').onclick=()=>gallery.close()
 $('reload').onclick=()=>sync()
 $('more').onclick=()=>sync(true)
-setInterval(()=>{if(!document.hidden&&!box.open&&!gallery.open){offset+=1;paintTags()}},18000)
+setInterval(()=>{if(!held&&!document.hidden&&!box.open&&!gallery.open){offset+=1;paintTags()}},18000)
 
-const repo='APanggeigei/christmas-wish-tree',base='https://github.com/'+repo
-const disclosure='公开发布将跳转到 GitHub，需登录并确认提交。愿望和 GitHub 用户名将对所有人可见，请勿填写隐私信息。'
-const prefix='[冬夜愿望] '
-let page=0
+const disclosure='所有人都能看到愿望。署名可在悬停或按住时查看，昵称属于公开信息。'
+let held=null,latest=0,pending=null
+const secretKey=id=>'snow-delete-'+id
+function hideName(){
+ if(!held)return
+ held.classList.remove('reading')
+ held.querySelector('.signature').hidden=true
+ held=null
+}
+function reveal(el,w){
+ const sign=document.createElement('span')
+ sign.className='signature';sign.hidden=true;sign.textContent=w.by||'匿名'
+ el.append(sign)
+ function show(){hideName();held=el;el.classList.add('reading');sign.hidden=false}
+ el.onpointerenter=e=>{if(e.pointerType==='mouse')show()}
+ el.onpointerdown=e=>{el.lastPointer=e.pointerType;if(e.target.closest('button')!==el&&e.target.closest('button'))return;show();if(e.pointerType!=='mouse')el.setPointerCapture(e.pointerId)}
+ el.onpointerleave=el.onpointercancel=()=>{if(held===el)hideName()}
+ el.onpointerup=e=>{if(e.pointerType!=='mouse'&&held===el)hideName()}
+ el.oncontextmenu=e=>e.preventDefault()
+ el.onfocus=()=>{if(el.matches(':focus-visible'))show()}
+ el.onblur=()=>{if(held===el)hideName()}
+}
+window.addEventListener('blur',hideName);gallery.addEventListener('close',hideName)
+async function rpc(name,data){
+ const config=window.treeConfig
+ if(!config||!config.url||!config.key)throw Error('未连接共享数据库')
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),30000)
+ try{
+ const res=await fetch(config.url+'/rest/v1/rpc/tree_'+name,{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},body:JSON.stringify(data),signal:ac.signal})
+ if(!res.ok)throw Error('请求失败，请稍后重试')
+ return await res.json()
+ }finally{clearTimeout(timer)}
+}
 function publicAction(btn,head,w){
- btn.textContent='查看原帖 ↗'
- btn.onclick=()=>window.open(base+'/issues/'+w.id,'_blank','noopener')
- head.append(btn)
+ let secret
+ try{secret=localStorage.getItem(secretKey(w.id))}catch{}
+ if(!secret)return
+ btn.textContent='摘下';head.append(btn)
+ btn.onclick=async()=>{
+ if(!confirm('从所有人的树上移除这条愿望？'))return
+ btn.disabled=true
+ try{
+ if(!await rpc('remove',{item:w.id,secret}))throw Error()
+ localStorage.removeItem(secretKey(w.id));shared=shared.filter(item=>item.id!==w.id);paintTags();sync()
+ }catch{btn.disabled=false;$('state').textContent='移除失败，请刷新后重试'}
+ }
 }
-$('form').onsubmit=e=>{
+function anonymous(){
+ const anon=$('anon').checked
+ $('nick').hidden=anon;$('nick').disabled=anon;$('nick').required=!anon
+ if(anon)$('nick').value=''
+}
+$('anon').onchange=anonymous
+$('form').onsubmit=async e=>{
  e.preventDefault()
+ if($('save').disabled)return
  const w=content();if(!w)return
- const url=new URL(base+'/issues/new')
- url.searchParams.set('title',prefix+Array.from(w.text).slice(0,22).join('').replace(/[\r\n]+/g,' '))
- url.searchParams.set('body',w.text+'\n\n<!-- winter-tree:'+palette.indexOf(w.color)+' -->')
- $('hint').textContent='在 GitHub 点击 Create 完成发布，等待网站自动更新后点“愿望墙”刷新。关闭对应 Issue 可从愿望墙摘下，原帖仍公开。'
- window.open(url.href,'_blank','noopener')
-}
-function fromIssue(row){
- if(row.pull_request||!row.title.startsWith(prefix)||typeof row.body!=='string')return null
- const match=row.body.trim().match(/^([\s\S]+?)\s*<!-- winter-tree:([0-3]) -->$/)
- const text=(match?match[1]:row.body).trim()
- if(!text||text.length>120)return null
- return {public:true,id:row.number,text,color:palette[match?Number(match[2]):0],by:'@'+row.user.login+' · '+row.created_at.slice(0,10)}
+ const signature=$('anon').checked?null:$('nick').value.trim()
+ if(signature===''){$('hint').textContent='请填写昵称，或选择匿名';return}
+ const data={body:w.text,signature,shade:palette.indexOf(w.color)}
+ const token=JSON.stringify(data)
+ if(!pending||pending.token!==token)pending={token,secret:Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')}
+ const secret=pending.secret
+ for(const el of $('form').elements)el.disabled=true
+ box.oncancel=e=>e.preventDefault()
+ $('hint').textContent='正在挂上树…'
+ try{
+ const id=await rpc('add',{...data,secret})
+ try{localStorage.setItem(secretKey(id),secret)}catch{alert('已发布，但此浏览器无法保存删除凭据')}
+ pending=null;box.close();hideName();latest++;loading=false
+ shared=[{...w,public:true,id,by:signature||'匿名'},...shared.filter(x=>x.id!==id)]
+ offset=0;angle=0;h=.14;start=-10;z=1;paintTags();sync()
+ }catch(err){$('hint').textContent='未确认发布成功，请稍后重试。文字已保留。'}
+ finally{for(const el of $('form').elements)el.disabled=false;box.oncancel=null;anonymous()}
 }
 async function sync(append=false){
  if(loading)return
- loading=true;status='正在读取公开愿望…';cards()
- const n=append?page+1:1,ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),20000)
+ const seq=++latest
+ loading=true;status='正在读取愿望…';cards()
  try{
-  const res=await fetch('./wishes.json',{signal:ctrl.signal,cache:'no-cache'})
-  if(!res.ok)throw Error()
-  const raw=await res.json(),fresh=raw.map(fromIssue).filter(Boolean)
-  shared=fresh;more=false
-  status='已读取 '+shared.length+' 条公开愿望 · 关闭原帖可摘下'
-  offset=0;paintTags()
- }catch{
-  status='读取失败，请稍后刷新或查看 GitHub 原帖'
- }finally{
-  clearTimeout(timeout);loading=false;cards()
- }
+ const rows=await rpc('list',{before_id:append&&shared.length?shared[shared.length-1].id:null})
+ if(seq!==latest)return
+ const fresh=rows.slice(0,50).map(w=>({id:w.id,public:true,text:w.wish,by:w.nickname||'匿名',color:palette[w.tone]}))
+ more=rows.length>50;shared=append?shared.concat(fresh):fresh
+ status='悬停或按住愿望查看署名'
+ if(!held)paintTags()
+ }catch{status='读取失败，请检查网络后刷新'}
+ finally{if(seq===latest){loading=false;cards()}}
 }
-$('source').href=base+'/issues'
 paintTags();sync()
-setInterval(()=>{if(!document.hidden&&!gallery.open&&!box.open)sync()},60000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&box.open)sync()})
+setInterval(()=>{if(!document.hidden&&!gallery.open&&!box.open&&!held)sync()},30000)
 
 $('spin').onclick=()=>{$('spin').textContent=(auto=!auto)?'暂停旋转':'继续旋转'};
 $('home').onclick=()=>{z=1;angle=0;h=.14;start=-10};
